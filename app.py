@@ -37,14 +37,27 @@ def fetch_one_day(day_str):
             "openDtmStart": day_str,
             "openDtmEnd": day_str,
         }
+        for attempt in range(3):
+            try:
+                res = requests.get(LIST_URL, params=params, timeout=30)
+                if res.status_code == 429:
+                    time.sleep(5 * (attempt + 1))
+                    continue
+                res.raise_for_status()
+                break
+            except Exception as e:
+                if attempt == 2:
+                    st.warning(f"API 오류 ({day_str}): {e}")
+                    return rows
+                time.sleep(3)
+        else:
+            continue
         try:
-            res = requests.get(LIST_URL, params=params, timeout=30)
-            res.raise_for_status()
             content = res.content.decode("euc-kr", errors="replace")
             root = ET.fromstring(content)
         except Exception as e:
-            st.warning(f"API 오류 ({day_str}): {e}")
-            break
+            st.warning(f"파싱 오류 ({day_str}): {e}")
+            continue
 
         items = root.findall(".//item")
         if not items:
@@ -100,7 +113,7 @@ def fetch_missing(start, end, keyword, force=False):
         keyword_rows = [r for r in rows if keyword in r.get("공고명", "")]
         save_rows(keyword_rows, keyword)
         mark_fetched(keyword, [day])
-        time.sleep(0.2)
+        time.sleep(1.0)
 
     progress.empty()
     return total
