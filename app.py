@@ -236,7 +236,7 @@ if search_btn or refresh_btn or "df" in st.session_state:
             # 건명 선택 시 → 해당 건의 업체별 투찰 현황 표
             if selected_bids:
                 for bid in selected_bids:
-                    bdf = cdf[cdf["공고명"] == bid].sort_values("투찰금액", ascending=False)
+                    bdf = cdf[cdf["공고명"] == bid].sort_values("투찰금액", ascending=True)
                     if bdf.empty:
                         continue
                     st.subheader(bid[:60])
