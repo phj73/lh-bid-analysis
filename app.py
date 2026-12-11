@@ -380,6 +380,7 @@ if need_reload or search_btn or "df_raw" in st.session_state:
                     .agg(
                         평균기초대비투찰률=("기초대비투찰률(%)", "mean"),
                         참여횟수=("공고번호", "count"),
+                        **{"1순위": ("상태", lambda x: (x == "1순위").sum())},
                         통과횟수=("상태", lambda x: x.isin(["낙찰", "적격", "심사중"]).sum()),
                         탈락횟수=("상태", lambda x: x.isin(["탈락", "부적격"]).sum()),
                     )
@@ -422,7 +423,7 @@ if need_reload or search_btn or "df_raw" in st.session_state:
 
             st.subheader("업체별 지표 요약")
             st.dataframe(
-                summary[["업체명", "참여횟수", "통과횟수", "탈락횟수", "통과율(%)", "평균기초대비투찰률"]]
+                summary[["업체명", "참여횟수", "1순위", "통과횟수", "탈락횟수", "통과율(%)", "평균기초대비투찰률"]]
                 .rename(columns={"평균기초대비투찰률": "평균기초대비투찰률(%)"}),
                 use_container_width=True, hide_index=True,
             )
