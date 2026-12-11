@@ -291,7 +291,7 @@ if search_btn or refresh_btn or "df" in st.session_state:
 
             st.subheader("참여 이력")
             st.dataframe(
-                cdf[["업체명", "개찰일시", "공고명", "예정가격", "투찰금액", "투찰률(%)", "상태"]]
+                cdf[["업체명", "개찰일시", "공고명", "기초금액", "예정가격", "투찰금액", "투찰률(%)", "상태"]]
                 .sort_values("개찰일시", ascending=False),
                 column_config=money_cfg,
                 use_container_width=True, hide_index=True,
