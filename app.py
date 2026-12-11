@@ -231,7 +231,7 @@ if search_btn or refresh_btn or "df" in st.session_state:
     df["낙찰하한율(%)"] = df.apply(
         lambda r: get_min_bid_rate(r["기초금액"], r["개찰일시"]), axis=1
     )
-    df["하한율위치(%)"] = (
+    df["기초대비투찰률(%)"] = (
         df["투찰금액"] / df["기초금액"] * 100 / df["낙찰하한율(%)"] * 100
     ).round(2)
 
@@ -278,7 +278,7 @@ if search_btn or refresh_btn or "df" in st.session_state:
                     st.subheader(bid[:60])
                     st.caption(f"예정가격: {bdf['예정가격'].iloc[0]:,.0f}원  |  참여업체: {len(bdf)}개사")
                     st.dataframe(
-                        bdf[["업체명", "기초금액", "투찰금액", "투찰률(%)", "낙찰하한율(%)", "하한율위치(%)", "상태"]]
+                        bdf[["업체명", "기초금액", "투찰금액", "투찰률(%)", "낙찰하한율(%)", "기초대비투찰률(%)", "상태"]]
                         .reset_index(drop=True),
                         column_config=money_cfg,
                         use_container_width=True,
@@ -327,7 +327,7 @@ if search_btn or refresh_btn or "df" in st.session_state:
 
             st.subheader("참여 이력")
             st.dataframe(
-                cdf[["업체명", "개찰일시", "공고명", "기초금액", "예정가격", "투찰금액", "투찰률(%)", "낙찰하한율(%)", "하한율위치(%)", "상태"]]
+                cdf[["업체명", "개찰일시", "공고명", "기초금액", "예정가격", "투찰금액", "투찰률(%)", "낙찰하한율(%)", "기초대비투찰률(%)", "상태"]]
                 .sort_values("투찰금액", ascending=True),
                 column_config=money_cfg,
                 use_container_width=True, hide_index=True,
