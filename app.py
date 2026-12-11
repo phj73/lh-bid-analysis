@@ -367,41 +367,41 @@ if need_reload or search_btn or "df_raw" in st.session_state:
 
             c1, c2 = st.columns(2)
             with c1:
-                st.subheader("평균 투찰률 비교")
+                st.subheader("평균 기초대비투찰률 비교")
                 summary = (
                     mdf.groupby("업체명")
                     .agg(
-                        평균투찰률=("투찰률(%)", "mean"),
+                        평균기초대비투찰률=("기초대비투찰률(%)", "mean"),
                         참여횟수=("공고번호", "count"),
                         통과횟수=("상태", lambda x: x.isin(["낙찰", "적격", "심사중"]).sum()),
                         탈락횟수=("상태", lambda x: x.isin(["탈락", "부적격"]).sum()),
                     )
                     .reset_index()
-                    .sort_values("평균투찰률", ascending=False)
+                    .sort_values("평균기초대비투찰률", ascending=False)
                 )
                 summary["통과율(%)"] = (summary["통과횟수"] / summary["참여횟수"] * 100).round(1)
                 fig_bar = px.bar(
-                    summary, x="업체명", y="평균투찰률", color="업체명",
-                    text="평균투찰률", height=380,
+                    summary, x="업체명", y="평균기초대비투찰률", color="업체명",
+                    text="평균기초대비투찰률", height=380,
                 )
-                fig_bar.update_traces(texttemplate="%{text:.3f}%", textposition="outside")
+                fig_bar.update_traces(texttemplate="%{text:.2f}%", textposition="outside")
                 fig_bar.update_layout(showlegend=False, xaxis_tickangle=-20)
                 st.plotly_chart(fig_bar, use_container_width=True)
 
             with c2:
-                st.subheader("투찰률 분포 비교")
+                st.subheader("기초대비투찰률 분포 비교")
                 fig_box = px.box(
-                    mdf, x="업체명", y="투찰률(%)", color="업체명",
+                    mdf, x="업체명", y="기초대비투찰률(%)", color="업체명",
                     points="all", height=380,
                 )
                 fig_box.update_layout(showlegend=False, xaxis_tickangle=-20)
                 st.plotly_chart(fig_box, use_container_width=True)
 
-            st.subheader("동일 공고에서 업체간 투찰률 비교")
+            st.subheader("동일 공고에서 업체간 기초대비투찰률 비교")
             pivot = (
                 mdf.pivot_table(
                     index=["공고번호", "공고명", "개찰일시"],
-                    columns="업체명", values="투찰률(%)", aggfunc="first",
+                    columns="업체명", values="기초대비투찰률(%)", aggfunc="first",
                 )
                 .reset_index()
                 .sort_values("개찰일시", ascending=False)
@@ -414,8 +414,8 @@ if need_reload or search_btn or "df_raw" in st.session_state:
 
             st.subheader("업체별 지표 요약")
             st.dataframe(
-                summary[["업체명", "참여횟수", "통과횟수", "탈락횟수", "통과율(%)", "평균투찰률"]]
-                .rename(columns={"평균투찰률": "평균투찰률(%)"}),
+                summary[["업체명", "참여횟수", "통과횟수", "탈락횟수", "통과율(%)", "평균기초대비투찰률"]]
+                .rename(columns={"평균기초대비투찰률": "평균기초대비투찰률(%)"}),
                 use_container_width=True, hide_index=True,
             )
 
