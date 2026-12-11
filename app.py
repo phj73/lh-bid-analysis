@@ -317,18 +317,18 @@ if search_btn or refresh_btn or "df" in st.session_state:
                 st.plotly_chart(fig, use_container_width=True)
 
             with c2:
-                st.subheader("시간별 투찰률 추이")
+                st.subheader("시간별 기초대비투찰률 추이")
                 fig2 = go.Figure()
                 for company in selected_list:
                     cdf_s = cdf[cdf["업체명"] == company].sort_values("개찰일시")
                     fig2.add_trace(go.Scatter(
-                        x=cdf_s["개찰일시"], y=cdf_s["투찰률(%)"],
+                        x=cdf_s["개찰일시"], y=cdf_s["기초대비투찰률(%)"],
                         mode="lines+markers", name=company,
                         marker=dict(size=8),
                         text=cdf_s["공고명"],
-                        hovertemplate=f"{company}<br>%{{text}}<br>투찰률: %{{y:.3f}}%<extra></extra>",
+                        hovertemplate=f"{company}<br>%{{text}}<br>기초대비투찰률: %{{y:.2f}}%<extra></extra>",
                     ))
-                fig2.update_layout(height=350, yaxis_title="투찰률 (%)")
+                fig2.update_layout(height=350, yaxis_title="기초대비투찰률 (%)")
                 st.plotly_chart(fig2, use_container_width=True)
 
             st.subheader("참여 이력")
