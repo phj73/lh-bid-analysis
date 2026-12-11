@@ -374,7 +374,7 @@ if need_reload or search_btn or "df_raw" in st.session_state:
 
             c1, c2 = st.columns(2)
             with c1:
-                st.subheader("평균 기초대비투찰률 비교")
+                st.subheader("기초대비투찰률 비교")
                 summary = (
                     mdf.groupby("업체명")
                     .agg(
