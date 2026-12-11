@@ -216,6 +216,12 @@ if need_reload or search_btn or "df_raw" in st.session_state:
     if max_amt:
         df = df[df["기초금액"] < max_amt]
 
+    def short_name(name):
+        name = str(name).replace("주식회사", "").replace("(주)", "").strip()
+        return name[:2]
+
+    df["업체명단축"] = df["업체명"].apply(short_name)
+
     st.success(f"총 {len(df)}건 ({df['업체명'].nunique()}개 업체)"
                + (f" — {amt_filter}" if amt_filter != "전체" else ""))
 
@@ -323,7 +329,7 @@ if need_reload or search_btn or "df_raw" in st.session_state:
             with c1:
                 st.subheader("투찰률 분포")
                 fig = px.histogram(
-                    cdf, x="투찰률(%)", color="업체명",
+                    cdf, x="투찰률(%)", color="업체명단축",
                     nbins=20, barmode="overlay", opacity=0.7, height=350,
                 )
                 fig.update_layout(bargap=0.1)
@@ -334,12 +340,13 @@ if need_reload or search_btn or "df_raw" in st.session_state:
                 fig2 = go.Figure()
                 for company in selected_list:
                     cdf_s = cdf[cdf["업체명"] == company].sort_values("개찰일시")
+                    sname = short_name(company)
                     fig2.add_trace(go.Scatter(
                         x=cdf_s["개찰일시"], y=cdf_s["기초대비투찰률(%)"],
-                        mode="lines+markers", name=company,
+                        mode="lines+markers", name=sname,
                         marker=dict(size=8),
                         text=cdf_s["공고명"],
-                        hovertemplate=f"{company}<br>%{{text}}<br>기초대비투찰률: %{{y:.2f}}%<extra></extra>",
+                        hovertemplate=f"{sname}<br>%{{text}}<br>기초대비투찰률: %{{y:.2f}}%<extra></extra>",
                     ))
                 fig2.update_layout(height=350, yaxis_title="기초대비투찰률 (%)")
                 st.plotly_chart(fig2, use_container_width=True)
@@ -380,8 +387,9 @@ if need_reload or search_btn or "df_raw" in st.session_state:
                     .sort_values("평균기초대비투찰률", ascending=False)
                 )
                 summary["통과율(%)"] = (summary["통과횟수"] / summary["참여횟수"] * 100).round(1)
+                summary["단축명"] = summary["업체명"].apply(short_name)
                 fig_bar = px.bar(
-                    summary, x="업체명", y="평균기초대비투찰률", color="업체명",
+                    summary, x="단축명", y="평균기초대비투찰률", color="단축명",
                     text="평균기초대비투찰률", height=380,
                 )
                 fig_bar.update_traces(texttemplate="%{text:.2f}%", textposition="outside")
@@ -391,7 +399,7 @@ if need_reload or search_btn or "df_raw" in st.session_state:
             with c2:
                 st.subheader("기초대비투찰률 분포 비교")
                 fig_box = px.box(
-                    mdf, x="업체명", y="기초대비투찰률(%)", color="업체명",
+                    mdf, x="업체명단축", y="기초대비투찰률(%)", color="업체명단축",
                     points="all", height=380,
                 )
                 fig_box.update_layout(showlegend=False, xaxis_tickangle=-20)
