@@ -194,6 +194,7 @@ if need_reload or search_btn or "df_raw" in st.session_state:
         )
         st.session_state["df_raw"] = df
         st.session_state["last_search_key"] = search_key
+        st.session_state.pop("selected_companies", None)
     elif "df_raw" in st.session_state:
         df = st.session_state["df_raw"]
     else:
