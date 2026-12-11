@@ -311,6 +311,7 @@ if need_reload or search_btn or "df_raw" in st.session_state:
                 summary_rows.append({
                     "업체명": company,
                     "총참여": len(cdf_c),
+                    "1순위": (cdf_c["상태"] == "1순위").sum(),
                     "심사대상": cdf_c["상태"].isin(["낙찰", "적격", "심사중"]).sum(),
                     "탈락": cdf_c["상태"].isin(["탈락", "부적격"]).sum(),
                     "평균투찰률(%)": round(cdf_c["투찰률(%)"].mean(), 3),
