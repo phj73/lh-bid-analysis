@@ -355,7 +355,7 @@ if need_reload or search_btn or "df_raw" in st.session_state:
     # ── 탭2: 업체 비교 ──
     with tab2:
         companies_all = sorted(df["업체명"].dropna().unique())
-        default_multi = companies_all if selected_bids else companies_all[:3]
+        default_multi = companies_all if selected_bids else []
         selected_multi = st.multiselect(
             "비교할 업체 선택 (복수 가능)", companies_all, default=default_multi
         )
