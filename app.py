@@ -96,20 +96,21 @@ def get_min_bid_rate(base_amount, bid_date):
         return None
     cutoff1 = pd.Timestamp("2024-03-01")
     cutoff2 = pd.Timestamp("2026-05-26")
+    # 기초금액은 VAT포함이므로 구간 임계값도 VAT포함 기준 (×1.1)
     if bid_date < cutoff1:
-        if base_amount >= 1_000_000_000: return 72.995
-        elif base_amount >= 500_000_000:  return 72.995
-        elif base_amount >= 200_000_000:  return 80.495
+        if base_amount >= 1_100_000_000: return 72.995
+        elif base_amount >= 550_000_000:  return 72.995
+        elif base_amount >= 220_000_000:  return 80.495
         else:                             return 82.995
     elif bid_date < cutoff2:
-        if base_amount >= 1_000_000_000: return 79.995
-        elif base_amount >= 500_000_000:  return 85.495
-        elif base_amount >= 200_000_000:  return 86.745
+        if base_amount >= 1_100_000_000: return 79.995
+        elif base_amount >= 550_000_000:  return 85.495
+        elif base_amount >= 220_000_000:  return 86.745
         else:                             return 87.745
     else:
-        if base_amount >= 1_000_000_000: return 81.995
-        elif base_amount >= 500_000_000:  return 87.495
-        elif base_amount >= 200_000_000:  return 88.745
+        if base_amount >= 1_100_000_000: return 81.995
+        elif base_amount >= 550_000_000:  return 87.495
+        elif base_amount >= 220_000_000:  return 88.745
         else:                             return 89.745
 
 
