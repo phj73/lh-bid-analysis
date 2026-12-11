@@ -259,7 +259,7 @@ if search_btn or refresh_btn or "df" in st.session_state:
     with tab1:
         companies = sorted(df["업체명"].dropna().unique())
         # 건명 선택 시 해당 업체 전체 자동 선택, 미선택 시 첫 번째 업체만
-        default_companies = companies if selected_bids else companies[:1]
+        default_companies = companies if selected_bids else []
         selected_list = st.multiselect(
             "업체 선택 (복수 가능)", companies, default=default_companies
         )
