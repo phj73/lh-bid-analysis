@@ -175,9 +175,14 @@ with st.sidebar:
 
 
 # ── 검색 실행 ──
-if search_btn or refresh_btn or "df_raw" in st.session_state:
-    if search_btn or refresh_btn:
-        st.session_state.pop("df_raw", None)
+search_key = f"{start}_{end}_{keyword}"
+need_reload = (
+    refresh_btn or
+    (search_btn and st.session_state.get("last_search_key") != search_key)
+)
+
+if need_reload or search_btn or "df_raw" in st.session_state:
+    if need_reload:
         fetched = fetch_missing(start, end, keyword, force=refresh_btn)
         if fetched:
             st.toast(f"{fetched}일치 데이터 수집 완료")
@@ -187,8 +192,11 @@ if search_btn or refresh_btn or "df_raw" in st.session_state:
             keyword,
         )
         st.session_state["df_raw"] = df
-    else:
+        st.session_state["last_search_key"] = search_key
+    elif "df_raw" in st.session_state:
         df = st.session_state["df_raw"]
+    else:
+        st.stop()
 
     if df.empty:
         st.warning("조건에 맞는 데이터가 없습니다.")
