@@ -175,9 +175,9 @@ with st.sidebar:
 
 
 # ── 검색 실행 ──
-if search_btn or refresh_btn or "df" in st.session_state:
+if search_btn or refresh_btn or "df_raw" in st.session_state:
     if search_btn or refresh_btn:
-        st.session_state.pop("df", None)
+        st.session_state.pop("df_raw", None)
         fetched = fetch_missing(start, end, keyword, force=refresh_btn)
         if fetched:
             st.toast(f"{fetched}일치 데이터 수집 완료")
@@ -186,16 +186,15 @@ if search_btn or refresh_btn or "df" in st.session_state:
             end.strftime("%Y%m%d"),
             keyword,
         )
-        st.session_state["df"] = df
+        st.session_state["df_raw"] = df
     else:
-        df = st.session_state["df"]
+        df = st.session_state["df_raw"]
 
     if df.empty:
         st.warning("조건에 맞는 데이터가 없습니다.")
         st.stop()
 
-    # 기초금액 필터 적용 (부가세 별도 → ×1.1 전 금액 기준)
-    # 부가세 별도 기준이므로 기초금액 기준은 ×1.1
+    # 기초금액 필터 적용 (부가세 별도 기준)
     amt_ranges = {
         "전체":             (0, None),
         "2억 이상 5억 미만": (220_000_000, 550_000_000),
