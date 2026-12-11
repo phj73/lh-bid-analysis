@@ -1,6 +1,7 @@
 import streamlit as st
 import pandas as pd
 import plotly.express as px
+import plotly.graph_objects as go
 import requests
 import xml.etree.ElementTree as ET
 import time
@@ -305,13 +306,30 @@ if search_btn or refresh_btn or "df" in st.session_state:
             st.dataframe(pd.DataFrame(summary_rows), use_container_width=True, hide_index=True)
 
             st.divider()
-            st.subheader("투찰률 분포")
-            fig = px.histogram(
-                cdf, x="투찰률(%)", color="업체명",
-                nbins=20, barmode="overlay", opacity=0.7, height=350,
-            )
-            fig.update_layout(bargap=0.1)
-            st.plotly_chart(fig, use_container_width=True)
+            c1, c2 = st.columns(2)
+            with c1:
+                st.subheader("투찰률 분포")
+                fig = px.histogram(
+                    cdf, x="투찰률(%)", color="업체명",
+                    nbins=20, barmode="overlay", opacity=0.7, height=350,
+                )
+                fig.update_layout(bargap=0.1)
+                st.plotly_chart(fig, use_container_width=True)
+
+            with c2:
+                st.subheader("기초대비투찰률 추이")
+                fig2 = go.Figure()
+                for company in selected_list:
+                    cdf_s = cdf[cdf["업체명"] == company].sort_values("개찰일시")
+                    fig2.add_trace(go.Scatter(
+                        x=cdf_s["개찰일시"], y=cdf_s["기초대비투찰률(%)"],
+                        mode="lines+markers", name=company,
+                        marker=dict(size=8),
+                        text=cdf_s["공고명"],
+                        hovertemplate=f"{company}<br>%{{text}}<br>기초대비투찰률: %{{y:.2f}}%<extra></extra>",
+                    ))
+                fig2.update_layout(height=350, yaxis_title="기초대비투찰률 (%)")
+                st.plotly_chart(fig2, use_container_width=True)
 
             st.subheader("참여 이력")
             st.dataframe(
