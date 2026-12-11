@@ -427,6 +427,14 @@ if need_reload or search_btn or "df_raw" in st.session_state:
                 use_container_width=True, hide_index=True,
             )
 
+            st.subheader("참여 이력")
+            st.dataframe(
+                mdf[["업체명", "개찰일시", "공고명", "기초금액", "예정가격", "투찰금액", "투찰률(%)", "낙찰하한율(%)", "기초대비투찰률(%)", "상태"]]
+                .sort_values("개찰일시", ascending=True),
+                column_config=money_cfg,
+                use_container_width=True, hide_index=True,
+            )
+
     # ── 탭3: 전체 데이터 ──
     with tab3:
         st.subheader(f"전체 데이터 ({len(df)}건)")
