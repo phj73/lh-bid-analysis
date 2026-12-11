@@ -218,7 +218,7 @@ if need_reload or search_btn or "df_raw" in st.session_state:
 
     def short_name(name):
         name = str(name).replace("주식회사", "").replace("(주)", "").strip()
-        return name[:2]
+        return name[:3]
 
     df["업체명단축"] = df["업체명"].apply(short_name)
 
