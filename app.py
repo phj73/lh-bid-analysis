@@ -242,7 +242,7 @@ if search_btn or refresh_btn or "df" in st.session_state:
                     st.subheader(bid[:60])
                     st.caption(f"예정가격: {bdf['예정가격'].iloc[0]:,.0f}원  |  참여업체: {len(bdf)}개사")
                     st.dataframe(
-                        bdf[["업체명", "투찰금액", "투찰률(%)", "상태"]]
+                        bdf[["업체명", "기초금액", "투찰금액", "투찰률(%)", "상태"]]
                         .reset_index(drop=True),
                         column_config=money_cfg,
                         use_container_width=True,
