@@ -272,11 +272,15 @@ if need_reload or search_btn or "df_raw" in st.session_state:
     # ── 탭1: 업체별 패턴 ──
     with tab1:
         companies = sorted(df["업체명"].dropna().unique())
-        # 건명 선택 시 해당 업체 전체 자동 선택, 미선택 시 첫 번째 업체만
-        default_companies = companies if selected_bids else []
+        if selected_bids:
+            default_companies = companies
+        else:
+            prev = st.session_state.get("selected_companies", [])
+            default_companies = [c for c in prev if c in companies]
         selected_list = st.multiselect(
             "업체 선택 (복수 가능)", companies, default=default_companies
         )
+        st.session_state["selected_companies"] = selected_list
 
         if not selected_list:
             st.info("업체를 선택하세요.")
