@@ -228,6 +228,12 @@ if search_btn or refresh_btn or "df" in st.session_state:
 
     df["상태"] = df["낙찰여부"].apply(normalize_status)
 
+    # 각 공고별 투찰금액 오름차순 기준 첫 번째 심사중 → 1순위
+    for bid_num, group in df.groupby("공고번호"):
+        simsa_idx = group.sort_values("투찰금액")[group["상태"] == "심사중"].index
+        if len(simsa_idx) > 0:
+            df.loc[simsa_idx[0], "상태"] = "1순위"
+
     df["낙찰하한율(%)"] = df.apply(
         lambda r: get_min_bid_rate(r["기초금액"], r["개찰일시"]), axis=1
     )
