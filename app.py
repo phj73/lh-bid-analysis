@@ -85,6 +85,34 @@ def fetch_one_day(day_str):
     return rows
 
 
+def get_min_bid_rate(base_amount, bid_date):
+    """기초금액(부가세별도)·개찰일시 기준 LH 환경영향평가 용역 낙찰하한율(%) 반환
+      고시금액 2.2억(VAT포함) → 부가세별도 기준 2.0억(200,000,000)
+      ~2024-02-29 : 10억이상 72.995 / 5억~10억 72.995 / 2억~5억 80.495 / 2억미만 82.995
+      2024-03-01~ : 79.995 / 85.495 / 86.745 / 87.745
+      2026-05-26~ : 81.995 / 87.495 / 88.745 / 89.745
+    """
+    if pd.isna(base_amount) or pd.isna(bid_date):
+        return None
+    cutoff1 = pd.Timestamp("2024-03-01")
+    cutoff2 = pd.Timestamp("2026-05-26")
+    if bid_date < cutoff1:
+        if base_amount >= 1_000_000_000: return 72.995
+        elif base_amount >= 500_000_000:  return 72.995
+        elif base_amount >= 200_000_000:  return 80.495
+        else:                             return 82.995
+    elif bid_date < cutoff2:
+        if base_amount >= 1_000_000_000: return 79.995
+        elif base_amount >= 500_000_000:  return 85.495
+        elif base_amount >= 200_000_000:  return 86.745
+        else:                             return 87.745
+    else:
+        if base_amount >= 1_000_000_000: return 81.995
+        elif base_amount >= 500_000_000:  return 87.495
+        elif base_amount >= 200_000_000:  return 88.745
+        else:                             return 89.745
+
+
 def date_range(start, end):
     """start~end 사이 날짜 YYYYMMDD 리스트"""
     days = []
@@ -200,6 +228,13 @@ if search_btn or refresh_btn or "df" in st.session_state:
 
     df["상태"] = df["낙찰여부"].apply(normalize_status)
 
+    df["낙찰하한율(%)"] = df.apply(
+        lambda r: get_min_bid_rate(r["기초금액"], r["개찰일시"]), axis=1
+    )
+    df["하한율위치(%)"] = (
+        df["투찰금액"] / df["기초금액"] * 100 / df["낙찰하한율(%)"] * 100
+    ).round(2)
+
     # 금액 컬럼 공통 포맷
     money_cfg = {
         "예정가격": st.column_config.NumberColumn("예정가격", format="%,.0f"),
@@ -243,7 +278,7 @@ if search_btn or refresh_btn or "df" in st.session_state:
                     st.subheader(bid[:60])
                     st.caption(f"예정가격: {bdf['예정가격'].iloc[0]:,.0f}원  |  참여업체: {len(bdf)}개사")
                     st.dataframe(
-                        bdf[["업체명", "기초금액", "투찰금액", "투찰률(%)", "상태"]]
+                        bdf[["업체명", "기초금액", "투찰금액", "투찰률(%)", "낙찰하한율(%)", "하한율위치(%)", "상태"]]
                         .reset_index(drop=True),
                         column_config=money_cfg,
                         use_container_width=True,
@@ -292,7 +327,7 @@ if search_btn or refresh_btn or "df" in st.session_state:
 
             st.subheader("참여 이력")
             st.dataframe(
-                cdf[["업체명", "개찰일시", "공고명", "기초금액", "예정가격", "투찰금액", "투찰률(%)", "상태"]]
+                cdf[["업체명", "개찰일시", "공고명", "기초금액", "예정가격", "투찰금액", "투찰률(%)", "낙찰하한율(%)", "하한율위치(%)", "상태"]]
                 .sort_values("투찰금액", ascending=True),
                 column_config=money_cfg,
                 use_container_width=True, hide_index=True,
